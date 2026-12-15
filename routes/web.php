@@ -4,25 +4,23 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProyectoController;
 use Illuminate\Support\Facades\Route;
 
-// La raíz envía a /proyectos. Si no hay sesión, el middleware auth
-// de esa ruta lo manda a /login.
+// La raíz envía a /proyectos; si no hay sesión activa, el middleware auth redirige a /login.
 Route::redirect('/', '/proyectos');
 
-// Las 7 rutas Resource quedan protegidas desde el SERVIDOR con auth.
+// Todas las rutas del módulo de proyectos y perfil requieren sesión iniciada en el servidor.
 Route::middleware('auth')->group(function () {
     Route::resource('proyectos', ProyectoController::class);
 
-    // Rutas de perfil que trae Breeze (se conservan; el layout de Breeze las usa).
+    // Rutas de perfil de Breeze conservadas por compatibilidad con el layout principal.
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-// Breeze redirige a route('dashboard') tras login/registro.
-// Se conserva el nombre, pero el destino real es el módulo de proyectos.
-Route::get('/dashboard', fn () => redirect()->route('proyectos.index'))
+// Breeze redirige a route('dashboard') tras iniciar sesión o registrarse; apunta al listado principal.
+Route::get('/dashboard', fn () => to_route('proyectos.index'))
     ->middleware('auth')
     ->name('dashboard');
 
-// Rutas de login, registro, logout, etc. generadas por Breeze.
+// Rutas de autenticación (login, registro, recuperación, logout) generadas por Breeze.
 require __DIR__.'/auth.php';
