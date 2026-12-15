@@ -4,12 +4,12 @@ Sistema de Gestión de Proyectos Formativos (Laravel + Breeze Blade + MySQL).
 Aprendiz: David Blandón Caro · Plan PM-LARAVEL-01-C · Norma 220501094 · RA EL02
 
 ## 1. Descripción
-(Problema que resuelve y alcance: CRUD de proyectos, validaciones, autenticación. Sin roles ni Policies.)
+Aplicación web desarrollada en Laravel para gestionar proyectos formativos mediante operaciones CRUD completas, búsqueda por nombre o código con paginación persistente, validación del lado del servidor con `StoreUpdateProyectoRequest` y autenticación con Laravel Breeze (stack Blade) y middleware `auth`. No implementa roles, permisos ni Policies.
 
 ## 2. Requisitos
-- PHP 8.x con extensiones openssl, pdo_mysql, mbstring, fileinfo, zip
-- Composer, Node.js + npm, Git, XAMPP (Apache + MySQL/MariaDB)
-(Versiones reales usadas: [COMPLETAR CON SALIDA REAL DE TERMINAL])
+- PHP 8.2.12 (CLI) con extensiones `openssl`, `pdo_mysql`, `mbstring`, `fileinfo` y `zip`
+- Laravel Framework 12.77.0 · Composer 2.10.3 · Node.js v24.15.0 · npm 11.12.1 · Git 2.55.0.windows.3
+- XAMPP Control Panel v3.3.0 (Apache + MySQL/MariaDB)
 
 ## 3. Instalación
 ```
