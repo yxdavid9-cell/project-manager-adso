@@ -2,63 +2,100 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreUpdateProyectoRequest;
+use App\Models\Proyecto;
 use Illuminate\Http\Request;
 
 class ProyectoController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * GET /proyectos : listado con búsqueda (?q=), orden y paginación.
      */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $q = trim((string) $request->query('q'));
+
+        $proyectos = Proyecto::query()
+            // when() aplica el filtro SOLO si $q no está vacío.
+            ->when($q !== '', function ($query) use ($q) {
+                // Se agrupan los dos "like" dentro de un where(function) para que el OR
+                // no se mezcle con otras condiciones que se agreguen después.
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('nombre', 'like', "%{$q}%")
+                        ->orWhere('codigo_proyecto', 'like', "%{$q}%");
+                });
+            })
+            ->latest('id')          // más recientes primero; ordenar por id da un orden estable al paginar
+            ->paginate(10)          // 10 registros por página
+            ->withQueryString();    // conserva ?q= al cambiar de página
+
+        return view('proyectos.index', compact('proyectos', 'q'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * GET /proyectos/create : formulario vacío.
      */
     public function create()
     {
-        //
+        $proyecto = new Proyecto();         // modelo vacío para que _form sirva en crear y editar
+        $tipos    = Proyecto::TIPOS;        // las vistas NO consultan nada: todo llega desde aquí
+        $estados  = Proyecto::ESTADOS;
+
+        return view('proyectos.create', compact('proyecto', 'tipos', 'estados'));
     }
 
     /**
-     * Store a newly created resource in storage.
+     * POST /proyectos : guardar. El Form Request valida antes de entrar al método.
      */
-    public function store(Request $request)
+    public function store(StoreUpdateProyectoRequest $request)
     {
-        //
+        Proyecto::create($request->validated()); // solo datos validados y permitidos por $fillable
+
+        return redirect()
+            ->route('proyectos.index')
+            ->with('ok', 'Proyecto creado correctamente.');
     }
 
     /**
-     * Display the specified resource.
+     * GET /proyectos/{proyecto} : detalle. Si el id no existe, Laravel responde 404.
      */
-    public function show(string $id)
+    public function show(Proyecto $proyecto)
     {
-        //
+        return view('proyectos.show', compact('proyecto'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * GET /proyectos/{proyecto}/edit : formulario precargado.
      */
-    public function edit(string $id)
+    public function edit(Proyecto $proyecto)
     {
-        //
+        $tipos   = Proyecto::TIPOS;
+        $estados = Proyecto::ESTADOS;
+
+        return view('proyectos.edit', compact('proyecto', 'tipos', 'estados'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * PUT/PATCH /proyectos/{proyecto} : actualizar.
      */
-    public function update(Request $request, string $id)
+    public function update(StoreUpdateProyectoRequest $request, Proyecto $proyecto)
     {
-        //
+        $proyecto->update($request->validated());
+
+        return redirect()
+            ->route('proyectos.index')
+            ->with('ok', 'Proyecto actualizado correctamente.');
     }
 
     /**
-     * Remove the specified resource from storage.
+     * DELETE /proyectos/{proyecto} : eliminar.
      */
-    public function destroy(string $id)
+    public function destroy(Proyecto $proyecto)
     {
-        //
+        $proyecto->delete();
+
+        return redirect()
+            ->route('proyectos.index')
+            ->with('ok', 'Proyecto eliminado correctamente.');
     }
 }
