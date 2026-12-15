@@ -11,9 +11,9 @@
 
     {{-- Listado general de errores de validación --}}
     @if ($errors->any())
-        <div class="rounded-md bg-red-100 border border-red-300 text-red-800 px-4 py-3">
+        <div role="alert" class="rounded-md bg-red-100 border border-red-300 text-red-800 px-4 py-3">
             <strong>Corrige los siguientes errores:</strong>
-            <ul class="list-disc ml-5 mt-1">
+            <ul class="list-disc ml-5 mt-1 space-y-0.5">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
                 @endforeach
@@ -53,7 +53,7 @@
     <div>
         <x-input-label for="tipo_proyecto" value="Tipo de proyecto" />
         <select id="tipo_proyecto" name="tipo_proyecto"
-                class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
+                class="block mt-1 w-full border-gray-300 rounded-md shadow-sm focus:border-gray-600 focus:ring-gray-600">
             <option value="">-- Selecciona --</option>
             @foreach ($tipos as $tipo)
                 <option value="{{ $tipo }}" @selected(old('tipo_proyecto', $proyecto->tipo_proyecto) === $tipo)>
@@ -67,7 +67,7 @@
     <div>
         <x-input-label for="estado" value="Estado" />
         <select id="estado" name="estado"
-                class="block mt-1 w-full border-gray-300 rounded-md shadow-sm">
+                class="block mt-1 w-full border-gray-300 rounded-md shadow-sm focus:border-gray-600 focus:ring-gray-600">
             <option value="">-- Selecciona --</option>
             @foreach ($estados as $estado)
                 <option value="{{ $estado }}" @selected(old('estado', $proyecto->estado) === $estado)>
@@ -83,6 +83,6 @@
                 class="px-4 py-2 bg-gray-800 text-white rounded-md hover:bg-gray-700">
             {{ $boton }}
         </button>
-        <a href="{{ route('proyectos.index') }}" class="text-gray-600 hover:text-gray-900">Cancelar</a>
+        <a href="{{ route('proyectos.index') }}" class="text-sm text-gray-600 hover:text-gray-900">Cancelar</a>
     </div>
 </form>
