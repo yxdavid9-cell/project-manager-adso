@@ -8,12 +8,16 @@
     </x-slot>
 
     {{-- Búsqueda por GET: la URL queda como /proyectos?q=texto --}}
-    <form method="GET" action="{{ route('proyectos.index') }}" class="mb-4 flex gap-2">
-        <input type="text" name="q" value="{{ $q }}" placeholder="Buscar por nombre o código"
-               class="w-full sm:w-80 border-gray-300 rounded-md shadow-sm">
-        <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md">Buscar</button>
+    <form method="GET" action="{{ route('proyectos.index') }}" class="mb-4 flex items-center gap-2">
+        <label for="buscar-proyecto" class="sr-only">Buscar por nombre o código</label>
+        <input id="buscar-proyecto" type="text" name="q" value="{{ $q }}"
+               placeholder="Buscar por nombre o código"
+               class="w-full sm:w-80 border-gray-300 rounded-md shadow-sm focus:border-gray-600 focus:ring-gray-600">
+        <button type="submit"
+                class="px-4 py-2 bg-gray-800 text-white rounded-md hover:bg-gray-700">Buscar</button>
         @if ($q !== '')
-            <a href="{{ route('proyectos.index') }}" class="px-4 py-2 text-gray-600">Limpiar</a>
+            <a href="{{ route('proyectos.index') }}"
+               class="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 underline">Limpiar</a>
         @endif
     </form>
 
@@ -33,7 +37,7 @@
             <tbody>
                 {{-- @forelse recorre los datos que envió el controlador; la vista no consulta la BD --}}
                 @forelse ($proyectos as $proyecto)
-                    <tr class="border-t">
+                    <tr class="border-t hover:bg-gray-50/60">
                         <td class="px-4 py-3">{{ $proyecto->id }}</td>
                         <td class="px-4 py-3">{{ $proyecto->nombre }}</td>
                         <td class="px-4 py-3">{{ $proyecto->codigo_proyecto }}</td>
@@ -42,15 +46,21 @@
                         <td class="px-4 py-3">{{ $proyecto->estado }}</td>
                         <td class="px-4 py-3">
                             <div class="flex items-center gap-3">
-                                <a href="{{ route('proyectos.show', $proyecto) }}" class="text-blue-600">Ver</a>
-                                <a href="{{ route('proyectos.edit', $proyecto) }}" class="text-indigo-600">Editar</a>
+                                <a href="{{ route('proyectos.show', $proyecto) }}"
+                                   title="Ver detalle de {{ $proyecto->nombre }}"
+                                   class="text-blue-600 hover:underline">Ver</a>
+                                <a href="{{ route('proyectos.edit', $proyecto) }}"
+                                   title="Editar {{ $proyecto->nombre }}"
+                                   class="text-indigo-600 hover:underline">Editar</a>
 
                                 {{-- Eliminar: DELETE + @csrf + confirmación en el navegador --}}
                                 <form action="{{ route('proyectos.destroy', $proyecto) }}" method="POST"
-                                      onsubmit="return confirm('¿Eliminar este proyecto?')">
+                                      onsubmit="return confirm('¿Eliminar el proyecto {{ addslashes($proyecto->nombre) }}?')">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="text-red-600">Eliminar</button>
+                                    <button type="submit"
+                                            title="Eliminar {{ $proyecto->nombre }}"
+                                            class="text-red-600 hover:underline">Eliminar</button>
                                 </form>
                             </div>
                         </td>
