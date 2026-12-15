@@ -18,6 +18,32 @@ class StoreUpdateProyectoRequest extends FormRequest
     }
 
     /**
+     * Normaliza espacios extremos en campos de texto antes de validar.
+     */
+    protected function prepareForValidation(): void
+    {
+        $fields = [
+            'nombre',
+            'codigo_proyecto',
+            'referencia_registro',
+            'responsable',
+            'tipo_proyecto',
+            'estado',
+        ];
+
+        $normalized = [];
+        foreach ($fields as $field) {
+            if ($this->has($field) && is_string($this->input($field))) {
+                $normalized[$field] = trim($this->input($field));
+            }
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
+    /**
      * Reglas de validación compartidas por store y update.
      */
     public function rules(): array
