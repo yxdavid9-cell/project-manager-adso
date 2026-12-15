@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreUpdateProyectoRequest;
 use App\Models\Proyecto;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class ProyectoController extends Controller
 {
     /**
      * GET /proyectos : listado con búsqueda (?q=), orden y paginación.
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $q = trim((string) $request->query('q'));
 
@@ -35,7 +37,7 @@ class ProyectoController extends Controller
     /**
      * GET /proyectos/create : formulario vacío.
      */
-    public function create()
+    public function create(): View
     {
         $proyecto = new Proyecto();         // modelo vacío para que _form sirva en crear y editar
         $tipos    = Proyecto::TIPOS;        // las vistas NO consultan nada: todo llega desde aquí
@@ -47,7 +49,7 @@ class ProyectoController extends Controller
     /**
      * POST /proyectos : guardar. El Form Request valida antes de entrar al método.
      */
-    public function store(StoreUpdateProyectoRequest $request)
+    public function store(StoreUpdateProyectoRequest $request): RedirectResponse
     {
         Proyecto::create($request->validated()); // solo datos validados y permitidos por $fillable
 
@@ -59,7 +61,7 @@ class ProyectoController extends Controller
     /**
      * GET /proyectos/{proyecto} : detalle. Si el id no existe, Laravel responde 404.
      */
-    public function show(Proyecto $proyecto)
+    public function show(Proyecto $proyecto): View
     {
         return view('proyectos.show', compact('proyecto'));
     }
@@ -67,7 +69,7 @@ class ProyectoController extends Controller
     /**
      * GET /proyectos/{proyecto}/edit : formulario precargado.
      */
-    public function edit(Proyecto $proyecto)
+    public function edit(Proyecto $proyecto): View
     {
         $tipos   = Proyecto::TIPOS;
         $estados = Proyecto::ESTADOS;
@@ -78,7 +80,7 @@ class ProyectoController extends Controller
     /**
      * PUT/PATCH /proyectos/{proyecto} : actualizar.
      */
-    public function update(StoreUpdateProyectoRequest $request, Proyecto $proyecto)
+    public function update(StoreUpdateProyectoRequest $request, Proyecto $proyecto): RedirectResponse
     {
         $proyecto->update($request->validated());
 
@@ -90,7 +92,7 @@ class ProyectoController extends Controller
     /**
      * DELETE /proyectos/{proyecto} : eliminar.
      */
-    public function destroy(Proyecto $proyecto)
+    public function destroy(Proyecto $proyecto): RedirectResponse
     {
         $proyecto->delete();
 
